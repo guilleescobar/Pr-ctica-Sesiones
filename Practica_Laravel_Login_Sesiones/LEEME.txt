@@ -1,0 +1,60 @@
+PRÁCTICA LARAVEL - LOGIN / LOGOUT CON SESIONES
+Guillermo Gómez Escobar - 2º ASIR - 11/12/2026
+==============================================
+
+¿DÓNDE ESTÁ TODO?
+-----------------
+1) Proyecto Laravel funcionando (Herd):
+   C:\Users\guill\Herd\practica-login-sesiones
+   Abrir en el navegador:  http://practica-login-sesiones.test
+   (Es una copia de tu ejercicio de clase "usuario-tokenizado" + lo nuevo.
+    El proyecto original "usuario-tokenizado" NO se ha tocado.)
+
+2) Esta carpeta (Documentos):
+   C:\Users\guill\Documents\Practica_Laravel_Login_Sesiones
+   - LEEME.txt                      -> este archivo
+   - practica-login-sesiones.zip    -> proyecto completo SIN vendor/node_modules (para entregar por Teams)
+   - codigo\                        -> solo los archivos nuevos o modificados
+   - capturas\                      -> capturas de la app funcionando
+
+USUARIO DE PRUEBA
+-----------------
+Crea una cuenta desde el botón "Crear cuenta" (o usa un usuario que ya
+tuvieras creado en usuario-tokenizado, porque la base de datos se copió).
+
+QUÉ SE HA HECHO
+---------------
+- app\Http\Controllers\AuthController.php  (NUEVO)
+    * showLogin()    -> muestra el formulario de login.
+    * login()        -> valida email/contraseña, busca el usuario y comprueba la
+                        contraseña con Hash::check. Si es correcta, crea un token
+                        (Str::random(64)), lo guarda en la tabla tokens y en la sesión:
+                        session(['token' => $token, 'name' => $user->name]);
+                        Redirige a la página de inicio.
+    * showRegister() / register() -> formulario y alta de cuenta (Hash::make).
+    * logout()       -> borra el token de la tabla tokens y hace:
+                        $request->session()->invalidate();
+                        $request->session()->regenerateToken();
+                        Redirige a la página de login.
+- routes\web.php  (MODIFICADO)
+    GET  /          -> inicio (home)
+    GET  /login     -> formulario de login       POST /login    -> login
+    GET  /register  -> formulario crear cuenta   POST /register -> register
+    POST /logout    -> logout
+- resources\views\layouts\app.blade.php (NUEVO) -> plantilla con el header:
+    @if (session('token'))  -> "Hola, " + nombre y botón "Cerrar sesión"
+    @else                   -> botones "Iniciar sesión" y "Crear cuenta"
+- resources\views\home.blade.php            (NUEVO) -> página de inicio
+- resources\views\auth\login.blade.php      (NUEVO) -> formulario de login
+- resources\views\auth\register.blade.php   (NUEVO) -> formulario crear cuenta
+- .env -> APP_NAME y APP_URL cambiados al nuevo proyecto.
+
+Se mantiene todo lo de clase: modelo Token, migración tokens, API (routes\api.php).
+
+PRUEBAS REALIZADAS (ver capturas)
+---------------------------------
+01 Inicio sin sesión: header con "Iniciar sesión" y "Crear cuenta".
+02-03 Crear cuenta y vuelta al login con mensaje de éxito.
+04 Login con contraseña incorrecta -> "Credenciales inválidas."
+05 Login correcto -> header "Hola, Ana" + "Cerrar sesión" (token en sesión y en BD).
+06 Cerrar sesión -> redirige a /login, sesión borrada y token eliminado de la BD.
